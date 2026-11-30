@@ -1,0 +1,20 @@
+{
+  "name": "generate-image",
+  "version": "1.0.0",
+  "description": "Generate images from text prompts via the qwen-image API (OpenCode entry point)",
+  "author": "OpenCode Agent",
+  "license": "MIT",
+  "main": "generate-image.ts",
+  "keywords": [
+    "image-generation",
+    "qwen-image",
+    "opencode",
+    "visual"
+  ],
+  "dependencies": {
+    "opencode": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
