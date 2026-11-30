@@ -169,3 +169,5 @@ console.log(result.message);
 - Prefer detailed English prompts: subject, style, lighting, atmosphere.
 - For several images, use different output paths (CLI) or raise `count` (OpenCode, max 4).
 - Report the saved path(s) when generation finishes.
+- In OpenHands, after save call `canvas_ui_control` with `command="show_preview"` and `path` set to the PNG, then end with `finish({ "message": "Saved image to <path>" })` — never an empty `finish()`.
+- `show_preview` opens the **right-side Files/preview panel**, not an inline chat thumbnail. Chat thumbnails only appear for uploaded/attached images; a PNG written by the CLI will not render inside the message bubble.
