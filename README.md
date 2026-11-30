@@ -43,10 +43,10 @@ If this skill is published on GitHub:
 
 ```bash
 # Project install → .agents/skills/ (OpenCode picks it up)
-npx skills add <owner/repo> --skill generate-image -a opencode
+npx skills add rizkiifauzii/generate-image --skill generate-image -a opencode
 
 # Global install → ~/.config/opencode/skills/
-npx skills add <owner/repo> --skill generate-image -a opencode -g
+npx skills add rizkiifauzii/generate-image --skill generate-image -a opencode -g
 ```
 
 ### Via `opencode.json`
@@ -102,7 +102,7 @@ ls .agents/skills/generate-image/SKILL.md
 If this skill is published on GitHub:
 
 ```text
-/add-skill https://github.com/<owner>/<repo>/tree/main/generate-image
+/add-skill https://github.com/rizkiifauzii/generate-image
 ```
 
 That installs into the conversation workspace under `.agents/skills/`. Private repos need `GITHUB_TOKEN`.
