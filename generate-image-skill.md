@@ -5,6 +5,7 @@ Create images from text descriptions through the qwen-image API.
 ## Capabilities
 
 - Text-to-image generation (illustrations, photos, concepts)
+- Image-to-image with one or more user reference photos / footage stills (`--ref` / `references`)
 - Shared auth and endpoint with the Python CLI and OpenCode entry points
 - Base64 or URL response handling when saving files
 

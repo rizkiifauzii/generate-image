@@ -1,6 +1,6 @@
 # Generate Image Skill
 
-Generate images from text prompts using an OpenAI-compatible **qwen-image** API.
+Generate images from text prompts using an OpenAI-compatible **qwen-image** API. Optional **reference images** (photos / footage stills) enable image-to-image when the gateway accepts the `image` field.
 
 This skill supports two runtimes:
 
@@ -123,14 +123,29 @@ Project skills override user skills with the same name. Prefer `.agents/skills/`
   - `IMAGE_API_URL` (default: `http://SERVER_ADDR:30000/v1/images/generations`)
   - `IMAGE_API_MODEL` (default: `qwen-image`)
   - `IMAGE_API_SIZE` — Python CLI only (default: `1024x1024`)
+  - `IMAGE_API_MAX_REFS` — max `--ref` / `references` count (default: `3`)
 - Python 3 + `requests` for the CLI
 - Node.js 16+ for the OpenCode skill
 
 ## Agent CLI (Python)
 
+Text-only:
+
 ```bash
 python generate_image.py "<detailed English prompt>" output/name.png
 ```
+
+With reference images (image-to-image):
+
+```bash
+python generate_image.py \
+  "Keep the person from Image 1, use the outfit from Image 2, golden-hour street photo" \
+  output/name.png \
+  --ref refs/person.jpg \
+  --ref refs/outfit.png
+```
+
+`--ref` accepts a local path or `http(s)` / `data:` URL. Repeat for multiple references (order = Image 1, Image 2, …).
 
 Example:
 
@@ -142,12 +157,13 @@ python generate_image.py "A majestic lion in the savannah at golden hour, photor
 
 ```typescript
 const result = await skill('generate-image', {
-  prompt: 'A futuristic cityscape at sunset with flying cars',
+  prompt: 'Keep the subject from Image 1 in a rainy neon city',
   style: 'realistic',
   width: 1024,
   height: 1024,
   count: 1,
   outputPath: 'output/cityscape.png',
+  references: ['refs/person.jpg'],
 });
 
 console.log(result.message);
@@ -159,6 +175,7 @@ console.log(result.message);
 | --- | --- | --- | --- | --- |
 | `prompt` | string | yes | — | Text description of the image |
 | `outputPath` | string | yes | — | Where to save the PNG |
+| `references` / `refs` | string[] | no | `[]` | Local paths or URLs; sent as API `image` |
 | `style` | string | no | `natural` | Passed through for callers; size/model drive the API |
 | `width` | number | no | `512` | Combined with height as `WIDTHxHEIGHT` |
 | `height` | number | no | `512` | Combined with width as `WIDTHxHEIGHT` |
@@ -167,7 +184,12 @@ console.log(result.message);
 ## Prompting tips
 
 - Prefer detailed English prompts: subject, style, lighting, atmosphere.
+- With references, say what to keep/change from **Image 1**, **Image 2**, …
+- If the user supplies a face/photo/footage still, `--ref` is mandatory; never claim likeness from text-only generation.
+- If likeness is requested but no file path exists yet, the agent should open the **Files** tab and ask you to use composer **+ → Upload as file** (or drop `refs/face.jpg` into Files) before generating. OpenHands has an inline `request_secret` card for API keys, but **no** equivalent upload card for photos.
+- If the chat model rejects image attachments (“does not support image understanding”), save the file under `refs/` and pass `--ref` anyway — the image API does not need the chat model to see the photo.
 - For several images, use different output paths (CLI) or raise `count` (OpenCode, max 4).
 - Report the saved path(s) when generation finishes.
 - In OpenHands, after save call `canvas_ui_control` with `command="show_preview"` and `path` set to the PNG, then end with `finish({ "message": "Saved image to <path>" })` — never an empty `finish()`.
 - `show_preview` opens the **right-side Files/preview panel**, not an inline chat thumbnail. Chat thumbnails only appear for uploaded/attached images; a PNG written by the CLI will not render inside the message bubble.
+- Reference mode needs a gateway that accepts the Qwen-style `image` field on `/v1/images/generations`. If the model rejects `image`, fall back to text-only or switch `IMAGE_API_MODEL` to an edit-capable variant.
