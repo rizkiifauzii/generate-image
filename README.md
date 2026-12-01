@@ -184,7 +184,7 @@ console.log(result.message);
 ## Prompting tips
 
 - Prefer detailed English prompts: subject, style, lighting, atmosphere.
-- With references, say what to keep/change from **Image 1**, **Image 2**, …
+- With references, be explicit about **which parts** to take from each image: e.g. “From Image 1 use ONLY face identity; do NOT copy outfit/background. From Image 2 use ONLY the jacket.” Then describe the new scene. Vague “use the user’s face” is too weak for `qwen-image`.
 - If the user supplies a face/photo/footage still, `--ref` is mandatory; never claim likeness from text-only generation.
 - If likeness is requested but no file path exists yet, the agent should open the **Files** tab and ask you to use composer **+ → Upload as file** (or drop `refs/face.jpg` into Files) before generating. OpenHands has an inline `request_secret` card for API keys, but **no** equivalent upload card for photos.
 - If the chat model rejects image attachments (“does not support image understanding”), save the file under `refs/` and pass `--ref` anyway — the image API does not need the chat model to see the photo.
