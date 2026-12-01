@@ -54,13 +54,23 @@ Missing face footage → open Files tab + guide composer **Upload as file** / pa
 2. `mkdir -p output refs`
 3. Copy/move each user image into `refs/` (keep original extension).
 4. Run the CLI with one `--ref` per file. Order = **Image 1**, **Image 2**, …
-5. In the prompt, say what to keep from Image 1 / Image 2 (identity, outfit, product, etc.).
+5. Build an **identity-first** English prompt (critical on `qwen-image`, which is weak at face lock).
+6. **Spell out which parts of each ref to use** (and what to ignore). Do not leave this implied.
+
+   Use explicit keep / change language, for example:
+   - From Image 1 **USE**: face identity, skin tone, facial structure, eyes, nose, mouth.
+   - From Image 1 **KEEP if desired**: hair length/style, facial hair, glasses.
+   - From Image 1 **DO NOT copy**: outfit, background, pose, camera angle (unless the user asked for those).
+   - Then state the new outfit / pose / scene clearly.
+
+   Bad (too vague): `Use the user's face as the main subject…`  
+   Good: `From Image 1 use ONLY the face identity (same person). Do not copy Image 1 clothing or background. New scene: …`
 
 ```bash
 mkdir -p output refs
 # Example after saving the user's photo to refs/face.jpg:
 python ~/.agents/skills/generate-image/generate_image.py \
-  "Keep the exact person from Image 1 as the main subject, slim 23-year-old wearing a tailored black blazer, warm orange studio gradient, dramatic side light" \
+  "From Image 1 use ONLY the exact facial identity: same face, same person, same skin tone; do not invent a different person. Keep short dark hair matching Image 1. Do NOT copy Image 1 outfit, pose, or white background. New look: slim build, tailored black blazer, warm orange-red studio gradient, dramatic side light, confident editorial pose with one hand near head, 85mm look" \
   output/name.png \
   --ref refs/face.jpg
 ```
@@ -69,13 +79,13 @@ Multiple refs:
 
 ```bash
 python ~/.agents/skills/generate-image/generate_image.py \
-  "Keep the person from Image 1, wear the jacket from Image 2, golden-hour street photo" \
+  "From Image 1 use ONLY face identity (same person). From Image 2 use ONLY the jacket. Do not copy backgrounds from either image. New scene: golden-hour street photo" \
   output/name.png \
   --ref refs/person.jpg \
   --ref refs/jacket.png
 ```
 
-Default max references: 3 (`IMAGE_API_MAX_REFS` or `--max-refs`). Requires a gateway/model that accepts the OpenAI-compatible `image` field on `/v1/images/generations`. If the API rejects `image`, tell the user clearly — do not silently fall back to text-only and pretend the photo was used.
+Default max references: 3 (`IMAGE_API_MAX_REFS` or `--max-refs`). Requires a gateway/model that accepts the OpenAI-compatible `image` field on `/v1/images/generations`. If the API rejects `image`, tell the user clearly — do not silently fall back to text-only and pretend the photo was used. On this gateway, `qwen-image` is the image model; identity may still be imperfect — say so if the user expected perfect likeness.
 
 Prerequisites:
 - `API_KEY_GATEWAY` (or `IMAGE_API_KEY`) must be set as a Bearer token for the qwen-image endpoint.
